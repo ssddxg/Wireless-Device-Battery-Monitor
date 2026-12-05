@@ -8,6 +8,7 @@
 #include "drivers.h"
 #include "bluetooth_identity.h"
 #include "ble_adverts.h"
+#include "standard_battery.h"
 
 #include <setupapi.h>
 #include <cfgmgr32.h>
@@ -69,10 +70,6 @@ void ApplyFastPair(DeviceStatus& s, const FastPairBattery& b) {
     part(L"L ", b.left, b.leftChg);
     part(L"R ", b.right, b.rightChg);
     part(L"case ", b.box, b.boxChg);
-}
-
-bool IsBatteryUsage(USHORT page, USAGE usage) {
-    return (page == 0x06 && usage == 0x20) || (page == 0x85 && usage == 0x65);
 }
 
 const DEVPROPKEY kBtBattery = { { 0x104EA319, 0x6EE2, 0x4701, { 0xBD, 0x47, 0x8D, 0xDB, 0xF4, 0x25, 0xBB, 0xE5 } }, 2 };
@@ -227,14 +224,18 @@ void ReadHidCharge(HIDP_REPORT_TYPE type, PHIDP_PREPARSED_DATA pp, std::vector<B
         std::vector<HIDP_VALUE_CAPS> vc(n);
         if (HidP_GetValueCaps(type, vc.data(), &n, pp) == HIDP_STATUS_SUCCESS) {
             for (const auto& v : vc) {
-                USAGE u = v.IsRange ? v.Range.UsageMin : v.NotRange.Usage;
-                if (v.UsagePage != 0x85 || (u != 0x44 && u != 0x45 && u != 0x46 && u != 0xD0)) continue;
-                ULONG val = 0;
-                if (HidP_GetUsageValue(type, 0x85, v.LinkCollection, u, &val, pp, buf, len) != HIDP_STATUS_SUCCESS || !val) continue;
-                charging |= u == 0x44;
-                discharging |= u == 0x45;
-                full |= u == 0x46;
-                ac |= u == 0xD0;
+                if (v.UsagePage != 0x85) continue;
+                const USAGE first = v.IsRange ? v.Range.UsageMin : v.NotRange.Usage;
+                const USAGE last = v.IsRange ? v.Range.UsageMax : v.NotRange.Usage;
+                for (USAGE u : { 0x44, 0x45, 0x46, 0xD0 }) {
+                    if (!standard_battery::Contains(first, last, u)) continue;
+                    ULONG val = 0;
+                    if (HidP_GetUsageValue(type, 0x85, v.LinkCollection, u, &val, pp, buf, len) != HIDP_STATUS_SUCCESS || !val) continue;
+                    charging |= u == 0x44;
+                    discharging |= u == 0x45;
+                    full |= u == 0x46;
+                    ac |= u == 0xD0;
+                }
             }
         }
     }
@@ -272,8 +273,10 @@ void PollGenericHid(PollContext& ctx) {
             if (HidP_GetValueCaps(type, vc.data(), &n, pp) != HIDP_STATUS_SUCCESS) continue;
             for (USHORT i = 0; i < n && pct < 0; i++) {
                 const auto& v = vc[i];
-                USAGE u = v.IsRange ? v.Range.UsageMin : v.NotRange.Usage;
-                if (!IsBatteryUsage(v.UsagePage, u)) continue;
+                const USAGE first = v.IsRange ? v.Range.UsageMin : v.NotRange.Usage;
+                const USAGE last = v.IsRange ? v.Range.UsageMax : v.NotRange.Usage;
+                const USAGE u = standard_battery::LevelUsage(v.UsagePage, first, last);
+                if (!u) continue;
                 std::vector<BYTE> buf(len, 0);
                 buf[0] = v.ReportID;
                 BOOL got = type == HidP_Feature ? HidD_GetFeature(h, buf.data(), len) : HidD_GetInputReport(h, buf.data(), len);
@@ -283,10 +286,7 @@ void PollGenericHid(PollContext& ctx) {
                     continue;
                 // Apple devices (Magic Trackpad / Mouse / Keyboard) report a plain percentage while
                 // declaring a 0-255 range; Linux handles them with HID_BATTERY_QUIRK_PERCENT.
-                bool percentQuirk = c.vid == 0x05AC && val <= 100;
-                if (percentQuirk) pct = (int)val;
-                else if (v.LogicalMax > v.LogicalMin) pct = Clamp100((int)(((LONG)val - v.LogicalMin) * 100 / (v.LogicalMax - v.LogicalMin)));
-                else if (val <= 100) pct = (int)val;
+                pct = standard_battery::Percent(val, v.LogicalMin, v.LogicalMax, v.BitSize, c.vid == 0x05AC);
                 if (pct >= 0) ReadHidCharge(type, pp, buf, s);
             }
             if (pct >= 0) break;

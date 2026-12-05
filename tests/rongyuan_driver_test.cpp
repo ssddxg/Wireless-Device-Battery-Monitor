@@ -192,6 +192,34 @@ int main() {
     assert(ctx.out.size() == 1 && ctx.out[0].name == L"AJAZZ wireless mouse" && routes == 0);  // stub product name
     Unplug();
 
+    // Additional exact receiver IDs listed by BatteryTray's official-driver-derived F7 profile.
+    // Both slots use the existing status query; no routing or device-specific config command is sent.
+    const UINT additionalReceivers[] = {
+        0x38EE0004, 0x39AB7000, 0x39AB7003, 0x39AB7006, 0x39AB7007, 0x39AB7008, 0x39AB7009,
+    };
+    for (UINT id : additionalReceivers) {
+        Reset();
+        kbOnline = true;
+        kbPercent = 47;
+        msPercent = 73;
+        const USHORT vid = (USHORT)(id >> 16), pid = (USHORT)id;
+        ctx = Poll(Collection(vid, pid, L"added-f7-receiver"));
+        assert(opens == 1 && ctx.IsClaimed(vid, pid));
+        assert(ctx.out.size() == 2 && routes == 0 && infoQueries == 0);
+        assert(ctx.out[0].kind == DeviceKind::Keyboard && ctx.out[0].percent == 47);
+        assert(ctx.out[1].kind == DeviceKind::Mouse && ctx.out[1].percent == 73);
+        assert(ctx.out[0].key == L"rongyuan:" + Hex4(vid) + L":" + Hex4(pid) + L":kb");
+        assert(ctx.out[1].key == L"rongyuan:" + Hex4(vid) + L":" + Hex4(pid) + L":ms");
+        Unplug();
+    }
+
+    // Neighboring IDs are not inferred from a vendor or PID range.
+    for (const auto& c : { Collection(0x39AB, 0x700A), Collection(0x38EE, 0x0005) }) {
+        Reset();
+        ctx = Poll(c);
+        assert(opens == 0 && routes == 0 && infoQueries == 0 && ctx.out.empty());
+    }
+
     // Collections other than the vendor control one are not opened.
     Reset();
     HidColl wrongIface = Collection(), wrongUsage = Collection();

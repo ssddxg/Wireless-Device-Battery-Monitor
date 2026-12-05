@@ -618,7 +618,13 @@ std::wstring EstimatedRuntimeText(const std::wstring& key) {
     if (key.empty()) return {};
     const int64_t now = UtcNow();
     const auto samples = g_demo ? DemoSamples(key, now) : g_store.For(key, now - kRetentionSeconds, now);
-    return CompactRuntimeText(EstimateRuntime(samples, now));
+    const auto text = CompactRuntimeText(EstimateRuntime(samples, now));
+    if (text == L"<1h") return T(L"<1h");
+    if (text.size() >= 3 && text.front() == L'~') {
+        if (text.back() == L'h') return TF(L"~{hours}h", { { L"hours", text.substr(1, text.size() - 2) } });
+        if (text.back() == L'd') return TF(L"~{days}d", { { L"days", text.substr(1, text.size() - 2) } });
+    }
+    return text;
 }
 
 void Show(HWND owner, const std::wstring& key, const std::wstring& displayName) {

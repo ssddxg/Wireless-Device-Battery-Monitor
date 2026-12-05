@@ -69,6 +69,7 @@ std::vector<DeviceStatus> PollAllDevices() {
     PollKysona(ctx);
     PollKeychron(ctx);
     PollCherry(ctx);
+    PollCherryTmr(ctx);
     PollNuphy(ctx);
     PollWobkey(ctx);
     PollNuphyHalo96(ctx);

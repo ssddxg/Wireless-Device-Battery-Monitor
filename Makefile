@@ -42,6 +42,8 @@ test: test-update-core test-update-win test-update-signature
 	./build/alert_rules_test.exe
 	$(CXX) -std=c++17 -O2 -Wall -Wextra tests/refresh_policy_test.cpp -o build/refresh_policy_test.exe
 	./build/refresh_policy_test.exe
+	$(CXX) -std=c++17 -O2 -Wall -Wextra tests/standard_battery_test.cpp -o build/standard_battery_test.exe
+	./build/standard_battery_test.exe
 	$(CXX) -std=c++17 -O2 -Wall -Wextra tests/history_model_test.cpp -o build/history_model_test.exe
 	./build/history_model_test.exe
 	$(CXX) -std=c++17 -O2 -Wall -Wextra tests/runtime_estimate_test.cpp -o build/runtime_estimate_test.exe
@@ -98,6 +100,8 @@ test: test-update-core test-update-win test-update-signature
 	./build/ninjutso_driver_test.exe
 	$(CXX) $(CXXFLAGS) tests/cherry_driver_test.cpp src/drivers/cherry.cpp -o build/cherry_driver_test.exe
 	./build/cherry_driver_test.exe
+	$(CXX) $(CXXFLAGS) tests/cherry_tmr_driver_test.cpp src/drivers/cherry_tmr.cpp -o build/cherry_tmr_driver_test.exe
+	./build/cherry_tmr_driver_test.exe
 	$(CXX) $(CXXFLAGS) tests/cherry_xtrfy_driver_test.cpp src/drivers/cherry.cpp -o build/cherry_xtrfy_driver_test.exe
 	./build/cherry_xtrfy_driver_test.exe
 	$(CXX) $(CXXFLAGS) tests/ninjutso_cable_test.cpp src/drivers/ninjutso.cpp -o build/ninjutso_cable_test.exe
@@ -118,6 +122,8 @@ test: test-update-core test-update-win test-update-signature
 	./build/mchose_modern_driver_test.exe
 	$(CXX) $(CXXFLAGS) tests/mchose_v9pro_driver_test.cpp src/drivers/mchose_v9pro.cpp -o build/mchose_v9pro_driver_test.exe
 	./build/mchose_v9pro_driver_test.exe
+	$(CXX) $(CXXFLAGS) tests/mchose_headset_driver_test.cpp src/drivers/mchose_headset.cpp -o build/mchose_headset_driver_test.exe
+	./build/mchose_headset_driver_test.exe
 	$(CXX) $(CXXFLAGS) tests/mchose_driver_test.cpp src/drivers/mchose.cpp -o build/mchose_driver_test.exe
 	./build/mchose_driver_test.exe
 	$(CXX) $(CXXFLAGS) tests/vgn_driver_test.cpp src/drivers/vgn.cpp -o build/vgn_driver_test.exe

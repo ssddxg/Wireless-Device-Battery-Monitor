@@ -415,7 +415,7 @@ DrainRateResult CalculateDrainRate(const std::wstring& deviceKey,
 
     // Format human readable summary message
     // e.g. "Your Logitech mouse has lost 18% battery in the last 6 hours. At this rate, approximately 33 hours remain."
-    std::wstring name = deviceName.empty() ? L"Device" : deviceName;
+    std::wstring name = deviceName.empty() ? T(L"Device") : deviceName;
     int obsHrsRounded = static_cast<int>(std::round(result.observationHours));
     int remHrsRounded = static_cast<int>(std::round(result.hoursRemaining));
 
@@ -428,8 +428,10 @@ DrainRateResult CalculateDrainRate(const std::wstring& deviceKey,
 
     int rateTenths = static_cast<int>(std::round(result.percentPerHour * 10.0));
     int dayTenths = static_cast<int>(std::round(result.percentPerDay * 10.0));
-    result.rateLabel = std::to_wstring(rateTenths / 10) + L"." + std::to_wstring(rateTenths % 10) +
-                       L"%/hr (~" + std::to_wstring(dayTenths / 10) + L"." + std::to_wstring(dayTenths % 10) + L"%/day)";
+    result.rateLabel = TF(L"{hourly}%/hr (~{daily}%/day)", {
+        { L"hourly", std::to_wstring(rateTenths / 10) + L"." + std::to_wstring(rateTenths % 10) },
+        { L"daily", std::to_wstring(dayTenths / 10) + L"." + std::to_wstring(dayTenths % 10) }
+    });
 
     return result;
 }
@@ -627,7 +629,9 @@ std::vector<DeviceConsumptionEntry> CompareConsumption(
                 e.percentPerHour = 100.0 / full.averageHours;
                 e.percentPerDay = e.percentPerHour * 24.0;
                 int dayTenths = static_cast<int>(std::round(e.percentPerDay * 10.0));
-                e.rateText = L"~" + std::to_wstring(dayTenths / 10) + L"." + std::to_wstring(dayTenths % 10) + L"%/day";
+                e.rateText = TF(L"~{daily}%/day", {
+                    { L"daily", std::to_wstring(dayTenths / 10) + L"." + std::to_wstring(dayTenths % 10) }
+                });
                 e.runtimeText = FormatDurationHours(e.estimatedRuntimeHours);
             } else {
                 e.rateText = T(L"Insufficient data");

@@ -1,5 +1,27 @@
 # BatteryHub
 
+## 2.4G 兼容性与中文界面定制分支
+
+本版本由 [ssddxg](https://github.com/ssddxg) 维护本次设备适配与界面定制，基于 [krisgfx9/Wireless-Device-Battery-Monitor](https://github.com/krisgfx9/Wireless-Device-Battery-Monitor)。BatteryHub 原项目及其主要功能由 **krisgfx9 和上游贡献者**开发，保留原项目版权、作者信息及 [GNU GPL v3 或更新版本许可证](LICENSE)。
+
+**[下载本分支最新版](https://github.com/ssddxg/Wireless-Device-Battery-Monitor/releases/tag/batteryhub-2.4g-zhcn-20261205)** · [兼容性与构建说明](docs/compatibility.zh-CN.md) · [更新记录](CHANGELOG.zh-CN.md) · [CHERRY / 迈从实机协议说明](docs/cherry-mx82-tmr-mchose.md)
+
+本次基于上游提交 [`7a1953d`](https://github.com/krisgfx9/Wireless-Device-Battery-Monitor/commit/7a1953deeafa6214f113d00bb00c77d9d08c7b90)，增加以下改进：
+
+- **跨品牌标准 HID 电量读取**：支持标准相对电量，修复 Usage 范围中电量与充电字段的漏读，按设备声明范围和位宽验证、换算电量。
+- **已实机验证**：CHERRY MX 8.2 Pro TMR 接收器 `046A:012F`（63%，与 MagCrate 一致）；迈从 V9 Pro 2 使用自报 R9 的 `3837:6013` 接收器（76%）。罗技鼠标也可同时正常读取。
+- **已知协议范围扩展**：RongYuan 接收器列表从 81 个 ID 增至 88 个；新增迈从 X9 `3837:6045`、V9 TURBO `3837:600D`、TURBO+ `3837:600A`。这些新增 ID 通过协议和模拟报文测试，尚未逐台实机验证。
+- **简体中文适配**：补充 153 条翻译，覆盖显示设置、设备状态、读取时间、提醒、设备面板和统计。
+- **菜单精简**：移除设备支持请求、支持项目、检查更新及自动更新，并断开后台更新入口。
+
+2.4G 并没有统一的电量协议，因此无法保证所有型号都能读取；未知私有协议仍需单独适配。蓝牙沿用上游功能，本次未新增 USB 有线电量支持。CHERRY F7 目前仅确认电量百分比，尚未确认充电标志。耳机显示名称可能为接收器上报的 **MCHOSE R9**，可通过软件重命名。
+
+Windows 构建使用 `build.bat`（MinGW-w64）或 `build-msvc.bat`（Visual Studio）。运行定制版前请先退出旧版 BatteryHub。
+
+---
+
+以下保留上游原项目说明；其中的官方发布、赞助和社区链接均指向上游作者。
+
 *Formerly **Wireless Battery**. Version 1.1.0 renamed the app; an update keeps your settings, startup choice and battery history.*
 
 [![Support me on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/krisgfx)
@@ -132,6 +154,7 @@ Redragon M602-KS battery percentage was verified on the 2.4 GHz receiver (`258A:
 | **G-Wolves** | Fenrir, Fenrir Pro / Max / Asym, HTX, HTS, HSK, HTR, HT-S2, Lycan, WARG, VUK and their 8K dongles | Glorious or Kysona protocol, depending on the model |
 | **Keychron mice** | M4 and other Keychron mice on the 2.4 GHz receiver; 4K mice (M4 4K, M3 4K, M3 mini 4K, M6 4K ...) on the Keychron 4K Link receiver (`3434:D038`); 8K mice (M5 8K, G6 HE 8K ...) on the TurboLink 8K receiver; 8K mice on the Ultra-Link 8K receiver (`3434:D028`); older mice (M1, M2, M3, M3 mini, M6, M7 ...) on the 1K receiver (`3434:D030` / `D031`); Nape Pro trackball on the Link-KM receiver or cable; M6 on the Link-KM receiver (`3434:D029`, tested) | Vendor report from Keychron Launcher (1K receiver: feature report 51 06, as used by the Keychron desktop app; Ultra-Link 8K and Link-KM mice: reports B5 03 / B3 06 on `FFC1`; Nape Pro: raw HID A7 31) |
 | **Keychron keyboards** | K5 Max (`3434:0A50`, tested) on the Keychron Link receiver (`3434:D030`) or USB cable; other Keychron QMK wireless keyboards once built with the same patch; Q6 Ultra 8K ANSI (`3434:1260`, tested) on the Ultra-Link 8K receiver (`3434:D028`) or USB cable | Raw HID on `FF60:0061`: `B2` asks the receiver which keyboard is linked, `A4` returns level, voltage and charging; the Q6 Ultra 8K (ZMK firmware) answers `A7 31` with level and charging instead. **Needs patched keyboard firmware:** see [docs/keychron_keyboard_firmware/README.md](docs/keychron_keyboard_firmware/README.md), and [q6_ultra_8k.md](docs/keychron_keyboard_firmware/q6_ultra_8k.md) for the Q6 Ultra 8K. Stock firmware only reports over Bluetooth || **CHERRY** | MX 3.0S Wireless keyboard on its 2.4 GHz dongle (`046A:00EA`, tested) or USB cable (`046A:00E3`, tested)<br>Cherry XTRFY wireless mouse on the 1K receiver (`046A:0330`, tested) | MX 3.0S: vendor HID query `1A` on `FF1C:0092` (read-only), with USB-powered state. Bluetooth is covered by the Bluetooth support.<br>XTRFY mouse: CompX 17-byte battery protocol (`08 03` link status, `08 04` GetPower), same framing as the Corsair Sabre V2 Pro (read-only) |
+| **CHERRY MX 8.2 Pro TMR** | 2.4 GHz receiver (`046A:012F`, tested at 63%) | Read-only RongYuan `F7` feature query on `FFFF:0002`, interface 2. Bluetooth uses the existing Windows provider; USB cable battery is not supported. [Protocol notes](docs/cherry-mx82-tmr-mchose.md) |
 | **Arbiter Studio** | Akitsu (`373E:000A` 8K receiver, `373E:0009` cable), Akitsu 3950 (`373E:0039` 8K receiver, `373E:0038` cable), Akitsu Medium (`373E:0067` 8K receiver and `373E:0066` cable, both tested) | Read-only vendor feature report `0x83` on `FFFF:0000` from Arbiter Web HUB (battery and charging) |
 | **LAMZU** | Maya X, Maya, Maya M, Tachi, Inca, Paro, Thorn, Atlantis Mini / OG Champion, Orcus (cable, 1K and 4K/8K dongles) | Vendor feature report from LAMZU Aurora |
 | **Endgame Gear** | OP1w 4k (v1 / v2), XM2w 4k (v1 / v2) on the 4K dongle; XM2we on its original receiver (`3367:1961`) | Vendor feature report `A1`, battery command `B4` (read-only) |
@@ -174,7 +197,7 @@ Redragon M602-KS battery percentage was verified on the 2.4 GHz receiver (`258A:
 | **MSI** | VERSA 300 ELITE WIRELESS on its 2.4 GHz dongle (`0DB0:9E22`); CLUTCH GM31 Lightweight Wireless (2.4 GHz receiver `0DB0:0D3C`, tested; USB cable `0DB0:0D3B`) and CLUTCH GM41 Lightweight Wireless (receiver `0DB0:0D4C` / cable `0DB0:0D4B`, from an owner's captures) | Read-only vendor query `0F 20` on `FF0D:00B0` and `FF00:0001`; battery and charging flag in one byte (protocol from MSI Center's Gaming Gear module); GM41: passive `A0 xx 07 …` reports on `FF10:0006` |
 | **MCHOSE L7 Ultra+** | 2.4 GHz receiver (`5253:1020`, battery level verified) | Inverted status report `0x12`, command `0x06`. The paired mouse reports `3837:4016`. |
 | **MCHOSE A5 (first generation)** | A5 Pro / A5 Pro Max on the 1K or 4K 2.4 GHz receiver (`2023:F013`, `2023:F015`, `2023:F018`) or the USB cable (`2023:F017` A5 Pro, `2023:F019` A5 Pro Max); untested here | Read-only battery command `0x83` (page 0) in a 64-byte feature report on `FFFF`, reply marked `0xA1` (protocol from the z750sasr A5 Pro Max web driver and HaloBattery, ids from Klegus/mchose-macos) |
-| **MCHOSE headsets** | V9 Pro 2 on the 2.4 GHz dongle (`3837:6011`, tested) | M HUB's read-only "MC" battery frame (report `0x55`, sub-command `0x0B`) on `FF07:0222`; battery and charging flag in one byte (protocol from M HUB's web driver) |
+| **MCHOSE headsets** | V9 Pro 2 on the 2.4 GHz dongle (`3837:6011`, tested); R9 receiver (`3837:6013`, tested at 76%, also shipped with the tested V9 Pro 2) | M HUB's read-only "MC" battery frame (report `0x55`, sub-command `0x0B`) on `FF07:0222`; battery and charging flag in one byte (protocol from M HUB's web driver). [Protocol notes](docs/cherry-mx82-tmr-mchose.md) |
 | **MCHOSE first-generation headsets** | V9 / V9 PRO / S9 PRO / G9 PRO / X9 on their 2.4 GHz dongle (`291D:385D`; V9 PRO tested, the other models share the same dongle id and BLK profile in M HUB) | M HUB's read-only "BLK" battery query (report `0x55`, command `0x65`, `01`) on the `FF90:0001` collection; reply `55 65 <level> <state>` with state 2 = discharging, 3 = charging, 4 = full, 26 = asleep (protocol from M HUB's web driver, AUDIO_PROTOCOL_PROFILE.BLK) |
 | **AULA / MCHOSE / Redragon keyboards** | AULA F75 / F87 Pro / F99; MCHOSE K99 V2, G75 Pro, X75 and the other M HUB keyboards; Redragon Horus Pro / Pro V2 (K618RGB-PRO) on the 2.4 GHz receiver (`3554:FA09`, `41E4:2001`); MCHOSE K87 on the `05AC:024F` receiver (BY layout on interface 1, not the SONiX one) | Report 0x13 frame, command 0x4A (MCHOSE and Redragon models identified by command 0x05, as in M HUB); Bluetooth and wired modes not covered |
 | **MCHOSE K87 V3** | K87 V3 keyboard on the `3837:1015` 2.4 GHz receiver (battery reported working by the contributor in PR #2934; charging transitions, USB and Bluetooth untested here) | Read-only modern M HUB device-info command `0x0900`, report `0x4D` on `FF80:0001`; shared with the modern MCHOSE mouse driver, queried every three minutes |

@@ -4,6 +4,10 @@
 //   reply   [00][ok][keyboard %][mouse %][keyboard offline][mouse offline]...
 // Receiver list and protocol from github.com/qu1ncky/BatteryTray (RongyuanDongleProvider, MIT),
 // itself taken from the official ATTACK SHARK web driver.
+// The additional 38EE:0004 and 39AB:7000/7003/7006/7007/7008/7009 receivers follow the same
+// exact-ID F7 profile in BatteryTray commit b88d2107c0bfb373e1583e93edf932752dd148df:
+// https://github.com/qu1ncky/BatteryTray/blob/b88d2107c0bfb373e1583e93edf932752dd148df/src/providers/rongyuan.rs
+// Those added IDs have protocol-source coverage, but were not hardware-tested here.
 // The status report carries no model name, so names come from the receiver's product string with
 // the link words stripped ("AJAZZ 2.4G 8K" -> "AJAZZ wireless mouse"). 3151:402D is shared by
 // several mice (Attack Shark R3, AJAZZ AJ179 Pro, ...); it is only called "Attack Shark R3" when
@@ -68,6 +72,7 @@ const UINT kReceivers[] = {
     0x374AA229, 0x374AA234, 0x374AA237, 0x374AA251, 0x374AA263, 0x374AA268, 0x374AA311, 0x374AA314, 0x374AA319,
     0x374AA322, 0x374AA329, 0x374AA355, 0x379A1804, 0x379A1807, 0x38A90002, 0x38EE0000, 0x38EE0002, 0x38EE0039,
     0x391D1A04, 0x391D1A08, 0x391D1A0E, 0x391D1A13, 0x391D1A25, 0x391D1A2B, 0x391D1A34, 0x391D2017, 0x391D2A05,
+    0x38EE0004, 0x39AB7000, 0x39AB7003, 0x39AB7006, 0x39AB7007, 0x39AB7008, 0x39AB7009,
 };
 
 bool IsReceiver(USHORT vid, USHORT pid) {
