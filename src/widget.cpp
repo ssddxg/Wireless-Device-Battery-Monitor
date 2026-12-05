@@ -825,7 +825,6 @@ std::vector<Piece> Layout(int barW, int barH, int& width, int& height) {
             for (size_t k = (size_t)base; k < out.size(); k++) out[k].item = (int)i;  // the hover card finds it
             continue;
         }
-        Rgb tc = it.low ? red : fg;
         bool mark = it.charging || it.full;  // bolt while charging, green check mark once full
         bool link = !mark && g_connectionIcons && it.wirelessLink;  // wireless mark otherwise (opt-in)
         size_t glyph = out.size();
@@ -833,6 +832,7 @@ std::vector<Piece> Layout(int barW, int barH, int& width, int& height) {
         bool branded = it.accent != Accent::None;
         BrandColor bc = AccentColor(it.accent, g_light);
         Rgb accent{ bc.r, bc.g, bc.b };
+        Rgb tc = it.low ? red : branded && it.percent >= 0 ? accent : fg;
         Piece icon{ RenderMask(std::wstring(1, Glyph(it.kind, it.bluetooth)), icons, g_light), branded ? accent : fg, a, Px(5) };
         if (branded && !it.dim) {
             icon.haloR = Px(3);
@@ -1583,7 +1583,8 @@ void ShowCard(HWND strip, int item) {
         Mask lv = RenderLine(level, big);
         int lvY = y;
         W = std::max(W, lv.w + 2 * pad);
-        Rgb levelColor = it.low ? red : fg;
+        BrandColor bc = AccentColor(it.accent, g_light);
+        Rgb levelColor = it.low ? red : it.accent != Accent::None && it.percent >= 0 ? Rgb{ bc.r, bc.g, bc.b } : fg;
         lines.push_back({ std::move(lv), levelColor, pad, lvY });
         y += lines.back().m.h + Px(4);
         // level bar

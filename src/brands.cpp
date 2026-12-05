@@ -7,6 +7,7 @@ namespace {
 // `dark`: the official colour; brightened (same hue) only for Xbox, PlayStation and Samsung, whose
 // brand blues and greens are too dark on a dark taskbar. `light`: a deeper shade with at least 3:1
 // contrast on the light taskbar (#F3F3F3); yellow and silver need the most darkening.
+// CHERRY and MCHOSE use the custom red and teal palette selected for this build.
 const BrandStyle kBrands[] = {
     { Accent::None,         L"",             { 255, 255, 255 }, {   0,   0,   0 } },
     { Accent::Razer,        L"Razer",        {  68, 214,  44 }, {  22, 140,  20 } },  // #44D62C
@@ -28,6 +29,8 @@ const BrandStyle kBrands[] = {
     { Accent::Redragon,     L"Redragon",     { 230,   0,  18 }, { 192,   0,  15 } },  // #E60012
     { Accent::Wobkey,       L"Wobkey",       {  45,  96, 255 }, {  24,  63, 199 } },  // #2D60FF
     { Accent::Ardor,        L"Ardor",        { 228,   2,  44 }, { 189,   1,  36 } },  // logo #E4022C
+    { Accent::Cherry,       L"CHERRY",       { 255,  72,  92 }, { 190,  24,  54 } },  // cherry red #FF485C / #BE1836
+    { Accent::Mchose,       L"MCHOSE",       {  45, 212, 191 }, {   0, 120, 108 } },  // teal #2DD4BF / #00786C
 };
 
 std::wstring Lower(std::wstring s) {
@@ -50,6 +53,8 @@ bool HasWord(const std::wstring& n, const std::wstring& w) {
 
 struct KeyRule { const wchar_t* prefix; Accent a; };
 const KeyRule kKeys[] = {
+    { L"cherry:", Accent::Cherry },
+    { L"mchose:", Accent::Mchose }, { L"mchose-a5:", Accent::Mchose },
     { L"razer:", Accent::Razer }, { L"blackshark:", Accent::Razer }, { L"barracuda:", Accent::Razer },
     { L"logi:", Accent::Logitech }, { L"g435:", Accent::Logitech },
     { L"steelseries:", Accent::SteelSeries },
@@ -75,6 +80,7 @@ const KeyRule kKeys[] = {
 // 03F0 (HP, also HyperX), 0B05 (ASUS, also ROG), 045E (Microsoft: Xbox pads but also Surface mice).
 struct VidRule { unsigned short vid; Accent a; };
 const VidRule kVids[] = {
+    { 0x046A, Accent::Cherry },
     { 0x1532, Accent::Razer }, { 0x068E, Accent::Razer },  // 068E: Razer keyboards over Bluetooth LE
     { 0x046D, Accent::Logitech },
     { 0x1038, Accent::SteelSeries },
@@ -94,6 +100,9 @@ const VidRule kVids[] = {
 enum class How { Contains, Word, Prefix, Exact };
 struct NameRule { const wchar_t* text; How how; Accent a; };
 const NameRule kNames[] = {
+    { L"cherry", How::Word, Accent::Cherry },
+    { L"mx8.2 tmr", How::Prefix, Accent::Cherry },  // TMR Bluetooth name omits the brand
+    { L"mchose", How::Word, Accent::Mchose }, { L"迈从", How::Contains, Accent::Mchose },
     { L"razer", How::Contains, Accent::Razer },
     { L"logitech", How::Contains, Accent::Logitech }, { L"logi ", How::Prefix, Accent::Logitech },
     // Bluetooth names often leave the brand out: "MX Master 3S", "MX Keys S", "LIFT", "POP Mouse", "Pebble M350".

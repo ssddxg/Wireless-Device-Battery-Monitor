@@ -4,7 +4,7 @@
 
 本版本由 [ssddxg](https://github.com/ssddxg) 维护本次设备适配与界面定制，基于 [krisgfx9/Wireless-Device-Battery-Monitor](https://github.com/krisgfx9/Wireless-Device-Battery-Monitor)。BatteryHub 原项目及其主要功能由 **krisgfx9 和上游贡献者**开发，保留原项目版权、作者信息及 [GNU GPL v3 或更新版本许可证](LICENSE)。
 
-**[下载本分支最新版](https://github.com/ssddxg/Wireless-Device-Battery-Monitor/releases/tag/batteryhub-2.4g-zhcn-20261205)** · [兼容性与构建说明](docs/compatibility.zh-CN.md) · [更新记录](CHANGELOG.zh-CN.md) · [CHERRY / 迈从实机协议说明](docs/cherry-mx82-tmr-mchose.md)
+**[下载本分支最新版](https://github.com/ssddxg/Wireless-Device-Battery-Monitor/releases/latest)** · [历史版本](https://github.com/ssddxg/Wireless-Device-Battery-Monitor/releases) · [兼容性与构建说明](docs/compatibility.zh-CN.md) · [更新记录](CHANGELOG.zh-CN.md) · [CHERRY / 迈从实机协议说明](docs/cherry-mx82-tmr-mchose.md)
 
 本次基于上游提交 [`7a1953d`](https://github.com/krisgfx9/Wireless-Device-Battery-Monitor/commit/7a1953deeafa6214f113d00bb00c77d9d08c7b90)，增加以下改进：
 
@@ -12,6 +12,7 @@
 - **已实机验证**：CHERRY MX 8.2 Pro TMR 接收器 `046A:012F`（63%，与 MagCrate 一致）；迈从 V9 Pro 2 使用自报 R9 的 `3837:6013` 接收器（76%）。罗技鼠标也可同时正常读取。
 - **已知协议范围扩展**：RongYuan 接收器列表从 81 个 ID 增至 88 个；新增迈从 X9 `3837:6045`、V9 TURBO `3837:600D`、TURBO+ `3837:600A`。这些新增 ID 通过协议和模拟报文测试，尚未逐台实机验证。
 - **简体中文适配**：补充 153 条翻译，覆盖显示设置、设备状态、读取时间、提醒、设备面板和统计。
+- **品牌配色**：CHERRY 樱桃红、迈从青绿色、罗技蓝色。启用“品牌颜色”后，图标和电量百分比数字使用对应颜色，适配深浅任务栏；低电量保留红色提醒。
 - **菜单精简**：移除设备支持请求、支持项目、检查更新及自动更新，并断开后台更新入口。
 
 2.4G 并没有统一的电量协议，因此无法保证所有型号都能读取；未知私有协议仍需单独适配。蓝牙沿用上游功能，本次未新增 USB 有线电量支持。CHERRY F7 目前仅确认电量百分比，尚未确认充电标志。耳机显示名称可能为接收器上报的 **MCHOSE R9**，可通过软件重命名。
